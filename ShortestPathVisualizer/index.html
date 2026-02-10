@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortest Path Algorithm Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-group">
+                <button id="addNodeBtn" class="btn-primary">Add Node</button>
+                <button id="addEdgeBtn" class="btn-secondary">Add Edge</button>
+                <button id="clearBtn" class="btn-danger">Clear Graph</button>
+            </div>
+
+            <div class="control-group">
+                <label for="algorithmSelect">Algorithm:</label>
+                <select id="algorithmSelect">
+                    <option value="dijkstra">Dijkstra</option>
+                    <option value="bellmanFord">Bellman-Ford</option>
+                    <option value="floydWarshall">Floyd-Warshall</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="startNode">Start:</label>
+                <select id="startNode">
+                    <option value="">-</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="endNode">End:</label>
+                <select id="endNode">
+                    <option value="">-</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <button id="visualizeBtn" class="btn-success">Visualize</button>
+                <button id="resetBtn" class="btn-secondary">Reset Colors</button>
+            </div>
+
+            <div class="control-group speed-control">
+                <label for="speedSlider">Speed:</label>
+                <input type="range" id="speedSlider" min="1" max="10" value="5">
+                <span id="speedValue">5x</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Canvas Area -->
+            <div class="canvas-container">
+                <canvas id="graphCanvas"></canvas>
+                <div id="modeIndicator" class="mode-indicator" style="display: none;">Mode: Add Node</div>
+                <div class="canvas-instructions">
+                    <div><strong>Instructions:</strong></div>
+                    <div>• Click "Add Node" then click canvas</div>
+                    <div>• Click "Add Edge" then select 2 nodes</div>
+                    <div>• Drag nodes to reposition</div>
+                    <div>• Select algorithm and visualize</div>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="info-panel">
+                <div class="info-section">
+                    <h3>Algorithm Info</h3>
+                    <div class="info-row">
+                        <span class="info-label">Algorithm:</span>
+                        <span class="info-value" id="infoAlgorithm">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Complexity:</span>
+                        <span class="info-value" id="infoComplexity">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Status:</span>
+                        <span class="info-value" id="infoStatus">Ready</span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Results</h3>
+                    <div class="info-row">
+                        <span class="info-label">Distance:</span>
+                        <span class="info-value" id="infoDistance">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Nodes Visited:</span>
+                        <span class="info-value" id="infoVisited">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Time Taken:</span>
+                        <span class="info-value" id="infoTime">-</span>
+                    </div>
+                    <div>
+                        <div class="info-label" style="margin-bottom: 0.5rem;">Path:</div>
+                        <div class="path-display" id="infoPath">-</div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Legend</h3>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #3b82f6;"></div>
+                            <span>Normal Node</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #fbbf24;"></div>
+                            <span>Visiting</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #fb923c;"></div>
+                            <span>Relaxed</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #10b981;"></div>
+                            <span>Shortest Path</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ef4444;"></div>
+                            <span>Start/End</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Sample Graphs</h3>
+                    <div class="sample-graphs">
+                        <button class="btn-secondary sample-btn" onclick="loadSampleGraph('small')">Small Graph (5
+                            nodes)</button>
+                        <button class="btn-secondary sample-btn" onclick="loadSampleGraph('medium')">Medium Graph (8
+                            nodes)</button>
+                        <button class="btn-secondary sample-btn" onclick="loadSampleGraph('negative')">Negative
+                            Weights</button>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Load from Lists</h3>
+                    <div id="arrayInputContainer">
+                        <div style="margin-bottom: 0.5rem;">
+                            <label for="nodeInput"
+                                style="display:block; font-size: 0.9rem; color: #94a3b8; margin-bottom: 0.25rem;">Nodes
+                                List (e.g. [1,2,3,4])</label>
+                            <textarea id="nodeInput" placeholder="[1, 2, 3, 4]"></textarea>
+                        </div>
+                        <div style="margin-bottom: 0.5rem;">
+                            <label for="edgeInput"
+                                style="display:block; font-size: 0.9rem; color: #94a3b8; margin-bottom: 0.25rem;">Edges
+                                List (e.g. [1,2,3], [2,3,5])</label>
+                            <textarea id="edgeInput" placeholder="[[1, 2, 3], [2, 3, 5]]"></textarea>
+                        </div>
+                        <button id="loadArrayBtn" class="btn-primary sample-btn">Load Graph</button>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Graph Info</h3>
+                    <div class="info-row">
+                        <span class="info-label">Nodes:</span>
+                        <span class="info-value" id="graphNodes">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Edges:</span>
+                        <span class="info-value" id="graphEdges">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
